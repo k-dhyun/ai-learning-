@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>해수면 온도 변화와 해마다 상승량 · 2024~2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    background: #eef2f6; color: #1b2430; }
+  #map { width: 100%; height: 100%; background: #d9e2ec; }
+
+  .panel { position: fixed; z-index: 1000; background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(8px); border: 1px solid rgba(15,23,42,0.12);
+    border-radius: 12px; box-shadow: 0 8px 24px rgba(15,23,42,0.14); }
+
+  .header-panel { top: 14px; left: 56px; padding: 10px 14px; min-width: 280px; }
+  .header-title { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+  .header-sub { font-size: 12px; color: #52606d; }
+  .date-badge { margin-top: 6px; font-size: 20px; font-weight: 800; color: #0b5cad; }
+  .stats-line { font-size: 12px; color: #334e68; margin-top: 2px; }
+
+  .trend-panel { top: 14px; right: 14px; padding: 12px; width: 250px; }
+  .trend-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .year-card { display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 8px; border-radius: 8px; margin-bottom: 4px; background: #f0f4f8;
+    font-size: 13px; cursor: pointer; border: 1px solid transparent; }
+  .year-card.active { border-color: #0b5cad; background: #e3eefb; }
+  .year-card .y { font-weight: 700; }
+  .year-card .m { color: #334e68; }
+  .year-card .d { font-weight: 800; }
+  .d.up { color: #c0392b; } .d.down { color: #1a6fc4; } .d.base { color: #52606d; font-weight: 600; }
+  .legend-bar { height: 12px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.12); margin-top: 10px; }
+  .legend-ticks { display: flex; justify-content: space-between; font-size: 11px; color: #52606d; margin-top: 3px; }
+  .mode-row { display: flex; gap: 6px; margin-top: 10px; }
+  .mode-row button { flex: 1; font-size: 12px; padding: 5px 4px; }
+  .mode-row button.on { background: #0b5cad; color: #fff; border-color: #0b5cad; }
+
+  .chart-panel { bottom: 96px; left: 14px; padding: 10px 12px; width: 340px; }
+  .chart-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  #chart { width: 100%; height: 110px; display: block; }
+
+  .control-panel { bottom: 18px; left: 50%; transform: translateX(-50%);
+    width: min(760px, calc(100% - 28px)); padding: 12px 16px; }
+  .ctrl-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  button { border: 1px solid #cbd2d9; background: #fff; color: #1b2430; border-radius: 8px;
+    padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #f0f4f8; }
+  button.primary { background: #0b5cad; color: #fff; border-color: #0b5cad; min-width: 82px; }
+  button.primary:hover { background: #094a8b; }
+  #slider { flex: 1; min-width: 180px; accent-color: #0b5cad; cursor: pointer; }
+  .ctrl-meta { display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: #52606d; flex-wrap: wrap; gap: 8px; }
+  .speed-box { display: flex; align-items: center; gap: 6px; }
+  .speed-box select { font-size: 12px; padding: 3px 6px; border-radius: 6px; border: 1px solid #cbd2d9; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel header-panel">
+  <div class="header-title">NOAA OISST 해수면 온도 · 2024~2026</div>
+  <div class="header-sub" id="mode-sub"></div>
+  <div class="date-badge" id="date-display">-</div>
+  <div class="stats-line" id="stats-display">최저 - · 평균 - · 최고 -</div>
+</div>
+
+<div class="panel trend-panel">
+  <div class="trend-title">해마다 해수온이 얼마나 올랐나</div>
+  <div id="year-cards"></div>
+  <div class="legend-bar" id="legend-bar"></div>
+  <div class="legend-ticks" id="legend-ticks"></div>
+  <div class="mode-row">
+    <button id="mode-abs" class="on">절대 수온</button>
+    <button id="mode-diff">전년 대비 상승</button>
+  </div>
+</div>
+
+<div class="panel chart-panel">
+  <div class="chart-title">월별 평균 해수온 (전 세계 해양)</div>
+  <canvas id="chart" width="632" height="220"></canvas>
+</div>
+
+<div class="panel control-panel">
+  <div class="ctrl-top">
+    <button id="btn-prev" title="이전 (←)">◀</button>
+    <button id="btn-play" class="primary">일시정지</button>
+    <button id="btn-next" title="다음 (→)">▶</button>
+    <input type="range" id="slider" min="0" value="0">
+  </div>
+  <div class="ctrl-meta">
+    <div id="frame-info">0 / 0</div>
+    <div class="speed-box">
+      <label for="speed-select">속도</label>
+      <select id="speed-select">
+        <option value="0.25">0.25x</option><option value="0.5">0.5x</option>
+        <option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const DATA = __PAYLOAD__;
+
+const map = L.map("map", { zoomControl: true, minZoom: 2,
+  maxBounds: [[-85, -180], [85, 180]], maxBoundsViscosity: 1.0 }).fitBounds(DATA.viewBounds);
+map.createPane("sstPane").style.zIndex = 350;
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+  { attribution: "Tiles &copy; Esri", maxZoom: 18 }).addTo(map);
+
+const overlay = L.imageOverlay(DATA.sstImgs[0], DATA.bounds, { pane: "sstPane", opacity: 0.8 }).addTo(map);
+
+let mode = "abs";           // "abs" | "diff"
+let idx = 0, playing = true, timer = null;
+
+function imgFor(i) {
+  return (mode === "diff" && DATA.diffImgs[i]) ? DATA.diffImgs[i] : DATA.sstImgs[i];
+}
+function renderFrame(i) {
+  idx = ((i % DATA.dates.length) + DATA.dates.length) % DATA.dates.length;
+  overlay.setUrl(imgFor(idx));
+  slider.value = idx;
+  document.getElementById("date-display").textContent = DATA.dates[idx];
+  document.getElementById("frame-info").textContent = `${idx + 1} / ${DATA.dates.length}`;
+  const st = DATA.stats[idx];
+  const year = DATA.dates[idx].slice(0, 4);
+  let extra = "";
+  if (mode === "diff") {
+    extra = (year === String(DATA.baselineYear)) ? ` · ${year}는 기준 연도(절대 수온 표시)` : " · 전년 동기 대비 (°C)";
+  }
+  document.getElementById("stats-display").textContent =
+    st.min === null ? "자료 없음" : `최저 ${st.min.toFixed(1)}°C · 평균 ${st.mean.toFixed(1)}°C · 최고 ${st.max.toFixed(1)}°C${extra}`;
+  document.querySelectorAll(".year-card").forEach(c =>
+    c.classList.toggle("active", c.dataset.year === year));
+}
+function restartTimer() {
+  if (timer) clearInterval(timer);
+  if (!playing) return;
+  const speed = parseFloat(document.getElementById("speed-select").value);
+  timer = setInterval(() => renderFrame(idx + 1), Math.max(30, Math.round(1000 / (DATA.fps * speed))));
+}
+
+// 연도별 상승량 카드
+const cardsEl = document.getElementById("year-cards");
+DATA.years.forEach(y => {
+  const div = document.createElement("div");
+  div.className = "year-card"; div.dataset.year = y.year;
+  const d = y.delta === null ? `<span class="d base">기준</span>`
+    : `<span class="d ${y.delta >= 0 ? "up" : "down"}">${y.delta >= 0 ? "+" : ""}${y.delta.toFixed(2)}°C</span>`;
+  div.innerHTML = `<span class="y">${y.year}</span><span class="m">평균 ${y.mean === null ? "-" : y.mean.toFixed(2) + "°C"}</span>${d}`;
+  div.title = "이 해의 1월 1일로 이동";
+  div.addEventListener("click", () => {
+    const i = DATA.dates.findIndex(d => d.startsWith(y.year));
+    if (i >= 0) { playing = false; document.getElementById("btn-play").textContent = "재생"; restartTimer(); renderFrame(i); }
+  });
+  cardsEl.appendChild(div);
+});
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("mode-abs").classList.toggle("on", m === "abs");
+  document.getElementById("mode-diff").classList.toggle("on", m === "diff");
+  const bar = document.getElementById("legend-bar"), ticks = document.getElementById("legend-ticks");
+  if (m === "abs") {
+    bar.style.background = DATA.gradient;
+    document.getElementById("mode-sub").textContent = "절대 수온 표시 (°C)";
+    ticks.innerHTML = [DATA.vmin, (DATA.vmin+DATA.vmax)/2, DATA.vmax].map(v => `<span>${v.toFixed(0)}°</span>`).join("");
+  } else {
+    bar.style.background = DATA.diffGradient;
+    document.getElementById("mode-sub").textContent = "전년 동기 대비 수온 차이 (°C) · 빨강=상승, 파랑=하락";
+    ticks.innerHTML = [DATA.diffVmin, 0, DATA.diffVmax].map(v => `<span>${v > 0 ? "+" : ""}${v}°</span>`).join("");
+  }
+  renderFrame(idx);
+}
+document.getElementById("mode-abs").addEventListener("click", () => setMode("abs"));
+document.getElementById("mode-diff").addEventListener("click", () => setMode("diff"));
+
+// 월별 평균 그래프
+(function drawChart() {
+  const cv = document.getElementById("chart"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, pad = { l: 34, r: 6, t: 8, b: 20 };
+  const vals = DATA.monthly.map(m => m.mean);
+  const lo = Math.min(...vals) - 0.2, hi = Math.max(...vals) + 0.2;
+  const x = i => pad.l + (W - pad.l - pad.r) * i / (DATA.monthly.length - 1);
+  const y = v => pad.t + (H - pad.t - pad.b) * (1 - (v - lo) / (hi - lo));
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#cbd2d9"; ctx.fillStyle = "#52606d"; ctx.font = "16px sans-serif"; ctx.lineWidth = 1;
+  [lo, (lo+hi)/2, hi].forEach(v => {
+    ctx.beginPath(); ctx.moveTo(pad.l, y(v)); ctx.lineTo(W - pad.r, y(v)); ctx.stroke();
+    ctx.fillText(v.toFixed(1), 2, y(v) + 5);
+  });
+  // 연도 경계선
+  DATA.monthly.forEach((m, i) => {
+    if (m.month.endsWith("-01") && i > 0) {
+      ctx.strokeStyle = "#9aa5b1"; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x(i), pad.t); ctx.lineTo(x(i), H - pad.b); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillText(m.month.slice(0, 4), x(i) + 3, H - 4);
+    }
+  });
+  ctx.strokeStyle = "#0b5cad"; ctx.lineWidth = 2.5; ctx.beginPath();
+  DATA.monthly.forEach((m, i) => i === 0 ? ctx.moveTo(x(i), y(m.mean)) : ctx.lineTo(x(i), y(m.mean)));
+  ctx.stroke();
+})();
+
+// 컨트롤
+const slider = document.getElementById("slider");
+slider.max = DATA.dates.length - 1;
+document.getElementById("btn-play").addEventListener("click", () => {
+  playing = !playing;
+  document.getElementById("btn-play").textContent = playing ? "일시정지" : "재생";
+  restartTimer();
+});
+document.getElementById("btn-prev").addEventListener("click", () => { playing = false; document.getElementById("btn-play").textContent = "재생"; restartTimer(); renderFrame(idx - 1); });
+document.getElementById("btn-next").addEventListener("click", () => { playing = false; document.getElementById("btn-play").textContent = "재생"; restartTimer(); renderFrame(idx + 1); });
+slider.addEventListener("input", () => renderFrame(parseInt(slider.value, 10)));
+document.getElementById("speed-select").addEventListener("change", restartTimer);
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); document.getElementById("btn-play").click(); }
+  else if (e.code === "ArrowLeft") document.getElementById("btn-prev").click();
+  else if (e.code === "ArrowRight") document.getElementById("btn-next").click();
+});
+
+setMode("abs");
+renderFrame(0);
+restartTimer();
+</script>
+</body>
+</html>
