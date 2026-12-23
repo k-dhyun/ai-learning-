@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수중 영상 분할 · SUIM 실험 보고서</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#113246;font:15px/1.65 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main,nav{width:min(1180px,94%);margin:auto}nav,.row,.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0;font-weight:700}nav b{letter-spacing:2px}nav b:before{content:'◒';color:#008782;font-size:23px;vertical-align:middle;margin-right:10px}
+select,button{font:inherit;color:inherit;border:1px solid #ccdade;border-radius:9px;background:white;padding:7px 12px;cursor:pointer;max-width:100%}
+header{background:#082e44;color:white;position:relative;overflow:hidden;border-radius:22px;padding:34px 38px}
+#sea{position:absolute;inset:0 0 0 auto;width:48%;background-size:400% auto;background-position:0 52%;mask-image:linear-gradient(90deg,transparent,#000 85%);opacity:.85}
+header>div+div{position:relative}small,.muted,footer{color:#506b7b;font-size:13px}header small{color:#77ebd6;font-weight:700;letter-spacing:2px}
+h1{font-size:clamp(26px,4vw,39px);line-height:1.3;margin:9px 0 18px;letter-spacing:-1.5px}h2{font-size:20px;letter-spacing:-.6px;margin:0}p{margin:8px 0 0}
+#meta{display:flex;gap:8px;flex-wrap:wrap}#meta span{background:#ffffff18;border:1px solid #ffffff29;border-radius:7px;padding:3px 10px;font-size:13px}
+.grid{display:grid;gap:16px;margin:16px 0;grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1.4fr 1fr}
+section,article{min-width:0;background:white;border:1px solid #dae6e9;border-radius:18px;padding:24px}
+article{padding:18px 22px}article b{display:block;font-size:clamp(25px,3vw,34px);letter-spacing:-1px;margin:2px 0}
+article:first-child{background:#006b69;color:white}article:first-child small{color:#c3f6ef}
+[data-tip]{cursor:help;text-decoration:underline dotted #88a6b5;text-underline-offset:4px;text-decoration-thickness:1px}
+[data-tip]:focus-visible,[data-tip]:hover{outline:2px solid #08b5a4;outline-offset:3px;border-radius:4px}
+#tip{position:fixed;z-index:10;pointer-events:none;background:#08273a;color:white;padding:12px 16px;border-radius:10px;width:min(305px,90vw);font-size:14px;box-shadow:0 6px 22px #001b3440}
+#bars{margin:16px 0 8px}.bar{display:grid;grid-template-columns:145px 1fr 68px;gap:12px;align-items:center;margin:13px 0;font-size:14px}
+.bar b{text-align:right}.track{height:12px;border-radius:4px;background:#e8eff2;overflow:hidden}.track div{background:#098e88;height:100%;border-radius:4px}
+.bar em{font-style:normal;font-weight:bold;color:#547182;display:inline-block;width:31px;font-size:12px}
+h3{font-size:15px;color:#00736d;margin:18px 0 3px}hr{border:0;border-top:1px solid #e1eaee;margin:20px 0}
+#story p{line-height:1.8}.switch{background:#ebf1f4;border-radius:10px;padding:3px}.switch button{border:none;background:transparent;font-size:13px;padding:5px 14px;font-weight:bold}.switch [aria-pressed=true]{background:#12445a;color:white}
+.scroll{overflow:auto;padding:4px}table{border-spacing:4px;width:100%;font-size:13px;white-space:nowrap;margin-top:10px}td,th{padding:8px;text-align:center;border-radius:5px}th{font-weight:600;color:#4b6676}th:first-child{text-align:left}td{min-width:68px;font-weight:600}td[data-tip]{text-decoration:none}
+#gallery{margin:16px 0}img{display:block;width:100%;border-radius:10px;margin:14px 0}#legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:10px}i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid #8899a9;margin-right:5px}
+footer{padding:10px 0 35px}.hint{text-align:right;margin-top:10px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.two{grid-template-columns:1fr}header,section{padding:18px}article{padding:13px}#sea{opacity:.4}.bar{grid-template-columns:120px 1fr 62px;gap:7px;font-size:13px}#photo{min-width:720px}#run{width:100%}article small{font-size:12px}}
+@media print{section,article,header{break-inside:avoid}body{print-color-adjust:exact}#tip{display:none}}
+#compare tr.selected{background:#e0f4f1}
+#compare td{font-size:14px}
+#compare button{padding:4px 10px;font-weight:600}
+#compare .plus{color:#006861}#compare .minus{color:#ac4421}
+</style>
+<nav><b>SUIM / OCEAN AI</b><select id="run" aria-label="실험 선택"></select></nav>
+<main>
+<header><div id="sea"></div><div><small>SEMANTIC SEGMENTATION</small><h1>수중 영상 분할 성능</h1><div id="meta"></div></div></header>
+<div class="muted hint">밑줄이 있는 값과 혼동행렬에 마우스를 올리거나, 탭 키로 이동하거나, 터치하면 설명이 열립니다.</div>
+<div class="grid" id="cards"></div>
+<section id="compare" hidden>
+<h2>색 보정 조건별 비교</h2>
+<p id="comparisonText"></p>
+<div class="scroll"><table>
+<thead><tr><th>입력 조건</th><th>전체 mIoU</th><th>A 대비</th><th>객체 mIoU</th><th>픽셀 정확도</th><th>보정 시간</th><th>추론 시간</th></tr></thead>
+<tbody id="comparisonRows"></tbody></table></div>
+<small>조건 이름을 누르면 아래 분석과 이미지가 바뀝니다. 같은 분할·실험 방식·설정·시드의 결과만 비교합니다. 시간은 한 장 기준입니다.</small>
+</section>
+<div class="grid two">
+<section><div class="row"><h2>클래스별 분할 성능</h2><div class="switch"><button id="iou">IoU</button><button id="dice">Dice</button></div></div>
+<div id="bars"></div><small id="formula"></small></section>
+<section id="story"></section>
+</div>
+<section><div class="row"><h2>어디에서 혼동했을까?</h2><div class="switch"><button id="ratio">비율</button><button id="count">픽셀 수</button></div></div>
+<p class="muted">행은 정답, 열은 예측입니다. 대각선의 청록색은 정답, 주황색은 오분류입니다. 각 행의 정답 픽셀 수를 기준으로 색 농도를 표시합니다.</p>
+<div class="scroll" id="matrix"></div><div id="insight"></div></section>
+<section id="gallery"><div class="row"><h2>예측과 정답 비교</h2><select id="sample" aria-label="이미지 선택"></select></div>
+<p class="muted">왼쪽부터 원본 사진 · 모델 입력 · 정답 마스크 · 예측 마스크 순입니다. 최저 사례는 해당 클래스가 등장한 이미지에서 IoU가 가장 낮은 예입니다.</p>
+<div class="scroll"><img id="photo" alt="원본, 모델 입력, 정답과 예측 마스크 비교"></div><div class="row"><div id="legend"></div><div id="single"></div></div></section>
+<section><h2>실험 조건과 측정 시간</h2><p id="timing"></p><p class="muted">워밍업 후 한 장씩 측정했습니다. CUDA 실행은 동기화했고 파일 읽기, 크기 조정, 장치 전송, 최종 클래스 선택은 제외했습니다. 서버 부하에 따라 시간이 달라질 수 있습니다.</p></section>
+<footer>SUIM · U-Net　|　데이터 출처　outputs/evaluations　|　미학습 진단 결과 제외</footer>
+</main><div id="tip" role="tooltip" hidden></div>
+<script>
+const runs=/*DATA*/, $=id=>document.getElementById(id)
+const codes='BW HD PF WR RO RI FV SR'.split(' '), names=['배경 물','다이버','수초','난파선·유적','로봇·장비','산호·무척추동물','물고기·척추동물','해저·바위']
+const methods={A:'원본',B:'Gray-world',C:'CLAHE',D:'Gray-world + CLAHE'}
+const pct=x=>x==null?'—':(100*x).toFixed(2)+'%', num=x=>x.toLocaleString('ko-KR')
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const tip=(v,t)=>'<span tabindex="0" data-tip="'+esc(t)+'">'+v+'</span>'
+const label=r=>[r.split==='internal'?'내부 평가':'공식 TEST',r.mode==='cross'?'교차 실험':'주 실험',r.condition+' · '+methods[r.condition],'시드 '+r.seed].join(' / ')
+let r,metric='iou',ratio=true
+runs.forEach((a,i)=>$('run').add(new Option(label(a),i)))
+function draw(){
+ r=runs[$('run').selectedIndex]
+ const match=r.mode==='matched', base=match&&r.condition==='A'
+ const others=runs.filter(a=>a.split===r.split&&a.seed===r.seed&&a.mode===r.mode&&a.protocol===r.protocol&&a.manifest===r.manifest&&a.condition!==r.condition)
+ $('meta').innerHTML='<span>'+label(r).split(' / ').slice(0,3).join(' · ')+'</span>'+tip(r.n+'장','이번 평가에 사용한 이미지 수입니다. 학습과 검증 이미지는 제외합니다.')+tip('시드 '+r.seed,'모델 초기화와 데이터 순서를 정하는 난수 시드입니다. 데이터 분할 시드와 독립적입니다.')+'<span>U-Net · '+r.model+' 학습</span>'
+ $('cards').innerHTML=[
+ ['전체 mIoU',pct(r.miou),'모든 클래스의 평균 IoU','클래스별로 정답과 예측이 겹친 면적을 합친 면적으로 나눈 뒤 같은 비중으로 평균합니다. 둘 다 없는 클래스는 제외합니다.'],
+ ['객체 mIoU',pct(r.foreground_miou),'배경 물 제외','배경 물(BW)을 제외한 나머지 클래스의 평균 IoU입니다. 해저와 바위는 포함합니다.'],
+ ['픽셀 정확도',pct(r.pixel_accuracy),'맞힌 픽셀의 비율','전체 픽셀 중 분류가 맞은 비율입니다. 넓은 영역을 차지하는 클래스의 영향이 큽니다.'],
+ ['모델 추론',r.inference_ms.toFixed(2)+' ms','이미지 한 장 기준','모델이 입력을 받아 클래스별 점수를 내기까지 걸린 평균 시간입니다. 보정 시간은 별도입니다.']
+ ].map(([k,v,d,t])=>'<article>'+k+'<b>'+tip(v,t)+'</b><small>'+d+'</small></article>').join('')
+ const order=codes.map((c,i)=>i).filter(i=>r['iou_'+codes[i]]!=null).sort((i,j)=>r['iou_'+codes[j]]-r['iou_'+codes[i]])
+ const best=order[0],low=order.at(-1), diff=(r.miou-r.foreground_miou)*100
+ const result=i=>names[i]+' '+tip(pct(r['iou_'+codes[i]]),names[i]+' 영역의 IoU입니다. 높을수록 정답과 예측이 잘 겹칩니다.')
+ $('story').innerHTML='<h2>결과 요약과 의의</h2><h3>어떤 영역을 잘 찾았나요?</h3><p>IoU는 '+result(best)+'에서 가장 높고, '+result(low)+'에서 가장 낮았습니다. 배경 물을 제외하면 평균은 '+tip(Math.abs(diff).toFixed(2)+'%p','전체 mIoU와 객체 mIoU의 차이입니다. 반올림 전 값으로 계산한 퍼센트포인트입니다.')+(diff>=0?' 낮아집니다.':' 높아집니다.')+'</p><hr><h3>이 결과가 중요한 이유</h3><p>'+(base?'원본 영상에서 얻은 점수는 색 보정의 효과를 판단할 기준입니다. 픽셀 정확도만 보면 '+names[low]+'처럼 잘 찾지 못하는 범주를 놓칠 수 있습니다.':match?'학습과 평가에 같은 보정을 적용한 결과입니다. 같은 시드의 원본 모델과 비교해 범주별 변화와 처리 비용을 함께 살펴야 합니다.':'원본으로 학습한 모델의 입력만 바꿨습니다. 입력 변화에 대한 민감도를 확인하는 실험입니다.')+'</p><h3>해석의 범위</h3><p>'+(base&&!others.length?'아직 같은 조건에서 보정 영상을 평가한 결과가 없어 색 보정의 효과는 판단할 수 없습니다.':'선택한 시드 한 건의 결과입니다. 다른 시드에서도 같은 경향이 나타나는지 확인해야 합니다.')+'</p>'
+ compare(others);bars();matrix();gallery()
+ $('timing').innerHTML=esc(r.hardware)+'　·　학습 '+tip(r.train_s.toFixed(1)+'초','검증을 포함한 학습 실행 시간입니다.')+'　·　보정 '+tip(r.correction_ms.toFixed(4)+' ms','한 장당 전처리 시간입니다. 원본 조건에서는 보정 함수 호출에 드는 시간만 측정됩니다.')+'　·　추론 '+tip(r.inference_ms.toFixed(2)+' ms','보정을 제외한 모델 순전파 시간입니다.')
+}
+function compare(others){
+ const group=[r,...others].sort((a,b)=>a.condition.localeCompare(b.condition))
+ const baseline=group.find(a=>a.condition==='A')
+ $('compare').hidden=!baseline||!others.length
+ if($('compare').hidden)return
+ const delta=x=>(x>0?'+':'')+(x*100).toFixed(2)+'%p'
+ const best=group.reduce((a,b)=>a.miou>=b.miou?a:b)
+ const lead=best===baseline?'원본 A의 전체 mIoU가 가장 높았습니다.':
+   '<b>'+best.condition+' · '+methods[best.condition]+'</b>의 전체 mIoU가 가장 높았습니다. 원본 대비 차이는 '+
+   tip(delta(best.miou-baseline.miou),'최고 점수에서 원본 A의 전체 mIoU를 뺀 값입니다.')+'입니다.'
+ $('comparisonText').innerHTML=lead+' 한 시드의 결과이므로 반복 실험으로 차이가 유지되는지 확인해야 합니다.'
+ $('comparisonRows').innerHTML=group.map(a=>{
+   const d=a.miou-baseline.miou
+   return '<tr class="'+(a===r?'selected':'')+'"><th><button data-run="'+runs.indexOf(a)+'">'+a.condition+' · '+methods[a.condition]+'</button></th>'+
+     '<td>'+tip(pct(a.miou),'클래스별 IoU를 같은 비중으로 평균한 값입니다.')+'</td>'+
+     '<td class="'+(d<0?'minus':'plus')+'">'+(a===baseline?'기준':tip(delta(d),'해당 조건의 전체 mIoU에서 A의 전체 mIoU를 뺀 퍼센트포인트 차이입니다.'))+'</td>'+
+     '<td>'+tip(pct(a.foreground_miou),'배경 물을 제외한 클래스의 평균 IoU입니다.')+'</td>'+
+     '<td>'+tip(pct(a.pixel_accuracy),'전체 픽셀 중 정답을 맞힌 비율입니다.')+'</td>'+
+     '<td>'+tip(a.correction_ms.toFixed(3)+' ms','이미지를 보정하는 시간입니다. 원본은 함수 호출 시간만 포함합니다.')+'</td>'+
+     '<td>'+tip(a.inference_ms.toFixed(2)+' ms','전처리와 전송을 제외한 모델 순전파 시간입니다.')+'</td></tr>'
+ }).join('')
+}
+$('comparisonRows').onclick=e=>{
+ const button=e.target.closest('button[data-run]')
+ if(!button)return
+ $('run').selectedIndex=Number(button.dataset.run)
+ draw()
+ $('comparisonRows').querySelector('.selected button').focus({preventScroll:true})
+}
+function toggle(ids,active){ids.forEach(id=>$(id).setAttribute('aria-pressed',id===active))}
+function bars(){
+ toggle(['iou','dice'],metric)
+ const info=metric==='iou'?'IoU는 겹친 영역을 정답과 예측의 합집합으로 나눈 값입니다.':'Dice는 겹친 영역의 두 배를 정답 면적과 예측 면적의 합으로 나눈 값입니다.'
+ $('formula').textContent=info+' 막대 전체 길이는 만점입니다.'
+ $('bars').innerHTML=codes.map((c,i)=>({c,i,v:r[metric+'_'+c]})).sort((a,b)=>(b.v??-1)-(a.v??-1)).map(({c,i,v})=>{
+ const text=names[i]+' · '+info+' 정답 '+num(sum(r.cm[i]))+'픽셀 중 '+num(r.cm[i][i])+'픽셀을 맞혔습니다.'
+ return '<div class="bar"><div><em>'+c+'</em>'+names[i]+'</div><div class="track" data-tip="'+text+'"><div style="width:'+100*v+'%"></div></div><b>'+tip(pct(v),text)+'</b></div>'
+ }).join('')
+}
+const sum=row=>row.reduce((a,b)=>a+b,0)
+function matrix(){
+ toggle(['ratio','count'],ratio?'ratio':'count')
+ let max=-1, finding=''
+ $('matrix').innerHTML='<table><thead><tr><th>정답 ↓　예측 →</th>'+codes.map((c,i)=>'<th tabindex="0" data-tip="'+names[i]+'">'+c+'</th>').join('')+'</tr></thead><tbody>'+r.cm.map((row,i)=>{
+ const total=sum(row)
+ return '<tr><th>'+codes[i]+'　'+names[i]+'</th>'+row.map((n,j)=>{
+ const f=total?n/total:0, t='정답 '+names[i]+' → 예측 '+names[j]+' · '+num(total)+'픽셀 중 '+num(n)+'픽셀 ('+pct(f)+'). '+(i===j?'올바른 분류 비율인 재현율입니다.':'이 범주를 다른 범주로 잘못 예측한 비율입니다.')
+ if(i!==j&&f>max){max=f;finding='가장 높은 오분류 비율은 <b>'+names[i]+' → '+names[j]+'</b>입니다. 실제 '+names[i]+' 픽셀 중 '+tip(pct(f),t)+'를 '+names[j]+' 범주로 예측했습니다.'}
+ return '<td tabindex="0" data-tip="'+t+'" style="background:rgba('+(i===j?'0,113,109':'231,126,51')+','+(.04+.96*Math.sqrt(f))+');color:'+(f>.38&&i===j?'white':'#103045')+'">'+(ratio?(total?(100*f).toFixed(1)+'%':'—'):num(n))+'</td>'
+ }).join('')+'</tr>'
+ }).join('')+'</tbody></table>'
+ $('insight').innerHTML=finding
+}
+function gallery(){
+ $('sample').replaceChildren()
+ $('gallery').hidden=!r.gallery.length
+ if(!r.gallery.length)return
+ r.gallery.forEach((s,i)=>$('sample').add(new Option((s.error?names[codes.indexOf(s.error)]+' 최저 IoU':'대표 사례')+' · '+s.key,i)))
+ $('legend').innerHTML=names.map((n,i)=>'<span><i style="background:#'+['000','00f','0f0','0ff','f00','f0f','ff0','fff'][i]+'"></i>'+n+'</span>').join('')
+ $('sea').style.backgroundImage='url(data:image/png;base64,'+(r.pictures.n_l_16_||r.pictures[r.gallery[0].key])+')'
+ photo()
+}
+function photo(){
+ const s=r.gallery[$('sample').selectedIndex]
+ $('photo').src='data:image/png;base64,'+r.pictures[s.key]
+ $('single').innerHTML='이 사진의 mIoU '+tip(pct(s.score),'이 사진의 정답이나 예측에 등장한 클래스에 한해 IoU를 평균했습니다. 전체 평가 점수와 구분하세요.')
+}
+$('run').onchange=draw;$('sample').onchange=photo
+for(const id of ['iou','dice'])$(id).onclick=()=>{metric=id;bars()}
+for(const id of ['ratio','count'])$(id).onclick=()=>{ratio=id==='ratio';matrix()}
+const box=$('tip')
+function hide(){box.hidden=true}
+function show(e){
+ const el=e.target.closest('[data-tip]')
+ if(!el){hide();return}
+ const rect=el.getBoundingClientRect()
+ box.textContent=el.dataset.tip;box.hidden=false
+ box.style.left=Math.max(6,Math.min(innerWidth-box.offsetWidth-8,rect.left+rect.width/2-box.offsetWidth/2))+'px'
+ box.style.top=(rect.bottom+box.offsetHeight+12<innerHeight?rect.bottom+9:Math.max(6,rect.top-box.offsetHeight-9))+'px'
+}
+for(const event of ['pointerover','focusin','click'])document.addEventListener(event,show)
+for(const event of ['pointerout','focusout','scroll'])document.addEventListener(event,hide,true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
+draw()
+</script></html>

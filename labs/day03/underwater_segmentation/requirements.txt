@@ -1,0 +1,4 @@
+numpy>=1.24
+Pillow>=10
+# Training and evaluation only
+torch>=2.2

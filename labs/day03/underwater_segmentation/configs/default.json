@@ -1,0 +1,14 @@
+{
+  "split_seed": 42,
+  "gain": [0.5, 2.0],
+  "clip": 2.0,
+  "tiles": 8,
+  "size": [320, 256],
+  "batch": 8,
+  "workers": 4,
+  "epochs": 50,
+  "patience": 8,
+  "lr": 0.001,
+  "flip": 0.5,
+  "width": 24
+}
