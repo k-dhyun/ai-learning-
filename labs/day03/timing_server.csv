@@ -1,0 +1,7 @@
+﻿source,model,cpu,threads,torch_version,simultaneous,dataset,data_id,version,repeats,checked,n,scope,ms,low,high,per_s,peak_MiB
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,모의 격자,cc3c4bf337736884,pixels-2,10,NumPy,1,CPU,0.099557,0.084649,0.466494,10044.497122251574,
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,모의 격자,cc3c4bf337736884,pixels-2,10,NumPy,48,CPU,9.344177,8.533987,15.633508,5136.888995146389,
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,모의 격자,cc3c4bf337736884,pixels-2,10,NumPy,1,GPU,2.266702,1.991272,2.314125,441.1695935328067,1.75927734375
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,모의 격자,cc3c4bf337736884,pixels-2,10,NumPy,1,roundtrip,2.270874,0.079738,2.303548,440.35908641342496,1.75927734375
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,모의 격자,cc3c4bf337736884,pixels-2,10,NumPy,48,GPU,2.36501,2.340185,2.397849,20295.897268933324,84.3779296875
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,모의 격자,cc3c4bf337736884,pixels-2,10,NumPy,48,roundtrip,2.3090715,1.388542,2.370815,20787.576305021306,84.3779296875
