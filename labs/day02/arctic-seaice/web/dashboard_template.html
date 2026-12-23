@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a2b">
+  <title>Arctic SIC · 실험 대시보드</title>
+  <style>
+    :root{color-scheme:dark;--bg:#071522;--panel:#102638;--panel2:#142e42;--ink:#edf7fc;--muted:#9bb2c2;--line:#28465b;--cyan:#58d8df;--blue:#7baaff;--gold:#ffcc75;--red:#ff928b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% -12%,#174761 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Noto Sans KR",sans-serif}
+    main{width:min(1120px,calc(100% - 36px));margin:0 auto;padding:48px 0 64px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+    h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;line-height:1.12;margin:10px 0 14px}.sub{max-width:720px;color:var(--muted);margin:0}.topline{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.badge{border:1px solid #367486;color:#a2f2f1;background:#102f3b;border-radius:999px;padding:7px 12px;white-space:nowrap;font-size:12px}
+    .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0}.fact,.card{background:linear-gradient(145deg,var(--panel),#0c2030);border:1px solid var(--line);border-radius:16px}.fact{padding:16px 18px}.label{font-size:12px;color:var(--muted)}.value{font-size:18px;font-weight:700;margin-top:5px}
+    .section{margin-top:32px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:14px}.section h2{font-size:21px;letter-spacing:-.02em;margin:0}.hint{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.card{padding:22px}.card h3{font-size:15px;margin:0 0 4px}.card p{color:var(--muted);font-size:13px;margin:0 0 20px}
+    .metric{padding:15px 0;border-top:1px solid var(--line)}.metric:first-child{border-top:0}.metric-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:9px}.metric-title strong{font-size:14px}.metric-title span{font-size:12px;color:var(--muted)}.info{position:relative;border:1px solid #4d7186;border-radius:50%;width:18px;height:18px;padding:0;background:transparent;color:#bcecf3;font:bold 11px/16px inherit;cursor:help}.info:hover::after,.info:focus-visible::after{content:attr(data-tip);position:absolute;z-index:5;left:0;top:25px;width:min(280px,70vw);padding:10px 12px;border:1px solid #4d7186;border-radius:9px;background:#071522;color:#edf7fc;font:12px/1.45 "Segoe UI","Noto Sans KR",sans-serif;text-align:left;box-shadow:0 10px 30px #0008}.barrow{display:grid;grid-template-columns:78px 1fr 76px;align-items:center;gap:10px;margin:6px 0}.barname{font-size:12px;color:var(--muted)}.track{height:9px;background:#203b4e;border-radius:9px;overflow:hidden}.bar{height:100%;border-radius:9px;min-width:2px}.bar.persistence{background:var(--blue)}.bar.convlstm{background:var(--cyan)}.barvalue{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+    .legend{display:flex;gap:18px;margin:2px 0 16px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--blue)}.dot.cyan{background:var(--cyan)}.epoch-chart{width:100%;height:auto;display:block}.chart-wrap{margin:12px 0 18px}.chart-caption{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:5px}.callout{padding:15px 17px;border-radius:12px;background:#122d3c;border-left:3px solid var(--gold);color:#dcebf1;font-size:13px}.callout b{color:var(--gold)}
+    .maps{display:grid;grid-template-columns:1fr 1fr;gap:14px}.map-card{background:#0a1b2a;border:1px solid var(--line);border-radius:14px;padding:14px}.map-card h3{margin:0 0 3px}.map-card p{margin:0 0 10px;color:var(--muted);font-size:12px}.map-canvas{display:block;width:min(100%,440px);aspect-ratio:1;margin:0 auto;background:radial-gradient(circle,#0b2638,#061522 68%);border-radius:50%}.map-controls{display:flex;align-items:center;gap:12px;margin-top:16px}.play{border:1px solid #42899a;background:#123441;color:var(--ink);border-radius:9px;padding:9px 15px;font-weight:700;cursor:pointer}.play:hover{background:#1a4c5a}.slider{flex:1;accent-color:var(--cyan)}.date-display{font-variant-numeric:tabular-nums;font-weight:700;min-width:112px;text-align:right}.ice-legend{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:10px;color:var(--muted);font-size:11px}.gradient{width:min(230px,40vw);height:9px;border-radius:10px;background:linear-gradient(90deg,#06243d,#095c7d,#40c8dc,#bcecf3,#f4fdff)}.map-help{margin-top:12px;padding:10px 12px;background:#102638;border-radius:9px;color:var(--muted);font-size:12px}
+    .footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px}.footer code{color:#c6e2ed}.error{border:1px solid #834b4b;background:#392020;padding:18px;border-radius:12px;color:#ffd6d2}
+    @media(max-width:760px){main{padding-top:30px}.topline{display:block}.badge{display:inline-block;margin-top:18px}.facts{grid-template-columns:repeat(2,1fr)}.grid,.maps{grid-template-columns:1fr}.section-head{display:block}.hint{margin-top:5px}.footer{display:block}.footer span{display:block;margin-top:5px}}
+  </style>
+</head>
+<body>
+<main id="app"><div class="eyebrow">Arctic sea ice · model report</div><h1>해빙 농도 예측 실험</h1><div class="error">대시보드 데이터를 읽을 수 없습니다.</div></main>
+<script>
+const DATA = __METRICS_JSON__;
+const ANIMATION = __ANIMATION_JSON__;
+const fmt = (n, digits=2) => Number(n).toLocaleString('ko-KR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+const pct = n => `${fmt(n)} %p`;
+const metrics = DATA.holdout_metrics;
+const app = document.getElementById('app');
+if (!metrics) {
+  app.insertAdjacentHTML('beforeend','<div class="error">홀드아웃 평가 결과가 없습니다. evaluate.py를 먼저 실행해 주세요.</div>');
+} else {
+  const h = DATA.holdout_period;
+  const rows = [
+    ['SIC MAE', metrics.persistence.mae_percentage_points, metrics.convlstm.mae_percentage_points, 'percentage point'],
+    ['SIC RMSE', metrics.persistence.rmse_percentage_points, metrics.convlstm.rmse_percentage_points, 'percentage point'],
+    ['일평균 IIEE', metrics.persistence.mean_daily_iiee_km2, metrics.convlstm.mean_daily_iiee_km2, 'km²/day'],
+  ];
+  const best = (a,b) => a < b ? 'Persistence' : 'ConvLSTM';
+  app.innerHTML = `
+    <div class="topline"><div><div class="eyebrow">Arctic sea ice · model report</div><h1>해빙 농도 예측 실험</h1><p class="sub">NOAA OISST 해빙농도(icec)를 이용한 다음 날 예측 결과입니다. Persistence 기준선과 ConvLSTM을 같은 2026년 홀드아웃 자료에서 비교했습니다.</p></div><span class="badge">실제 실행 결과 · ${h[0]} — ${h[1]}</span></div>
+    <section class="facts">
+      <div class="fact"><div class="label">학습</div><div class="value">${DATA.train_period.join(' — ')}</div></div>
+      <div class="fact"><div class="label">검증</div><div class="value">${DATA.validation_period.join(' — ')}</div></div>
+      <div class="fact"><div class="label">평가 일수</div><div class="value">${DATA.holdout_samples}일</div></div>
+      <div class="fact"><div class="label">예측 설정</div><div class="value">과거 ${DATA.sequence_length_days}일 → 다음 날</div></div>
+    </section>
+    <section class="section"><div class="section-head"><h2>2026 해빙농도 애니메이션</h2><span class="hint">관측값과 ConvLSTM 다음 날 예측 · 북극 투영</span></div>
+      <div class="card"><div class="maps"><div class="map-card"><h3>실제 해빙농도</h3><p>NOAA OISST icec 관측 격자</p><canvas id="observed-map" class="map-canvas" width="440" height="440"></canvas></div><div class="map-card"><h3>ConvLSTM 예측</h3><p>직전 7일 입력으로 예측한 당일 SIC</p><canvas id="predicted-map" class="map-canvas" width="440" height="440"></canvas></div></div>
+      <div class="map-controls"><button id="play" class="play" type="button">▶ 재생</button><input id="frame" class="slider" type="range" min="0" max="${ANIMATION.frame_count-1}" value="0" aria-label="날짜 선택"><span id="date" class="date-display"></span></div><div class="ice-legend"><span>0% 바다</span><div class="gradient"></div><span>100% 얼음</span></div><div class="map-help">북쪽이 지도 위쪽입니다. 밝은 색일수록 해빙농도가 높습니다. 슬라이더를 움직이거나 재생을 눌러 날짜별 변화를 확인하세요.</div></div>
+    </section>
+    <section class="section"><div class="section-head"><h2>2026 홀드아웃 비교</h2><span class="hint">작을수록 오차가 낮습니다 · IIEE는 15% 경계 기준</span></div>
+      <div class="grid"><article class="card"><h3>예측 오차</h3><p>각 지표 안에서 두 모델의 값을 비교합니다.</p><div class="legend"><span><i class="dot"></i>Persistence</span><span><i class="dot cyan"></i>ConvLSTM</span></div><div id="bars"></div></article>
+      <article class="card"><h3>ConvLSTM 검증 변화</h3><p>2025년 검증 자료에서 epoch별 오차입니다.</p><div class="legend"><span><i class="dot"></i>MAE (%p)</span><span><i class="dot cyan"></i>RMSE (%p)</span></div><div id="curves"></div><div class="callout"><b>읽는 법</b><br>MAE/RMSE는 Persistence가 낮고, 해빙 경계 IIEE는 ConvLSTM이 낮습니다. 두 모델의 강점이 다르게 나타났습니다.</div></article></div>
+    </section>
+    <footer class="footer"><span>격자: 60°N 이상, 약 1° 간격으로 축소 · 유효 SIC 픽셀 ${Number(metrics.convlstm.valid_pixel_days).toLocaleString('ko-KR')}</span><span>결과 원본: <code>experiments/convlstm_2022_2025/metrics.json</code></span></footer>`;
+  document.getElementById('bars').innerHTML = rows.map(([name,p,c,unit]) => {
+    const scale = Math.max(p,c) || 1;
+    const display = unit === 'percentage point' ? `${fmt(p,3)} %p` : `${fmt(p,1)} km²`;
+    const displayC = unit === 'percentage point' ? `${fmt(c,3)} %p` : `${fmt(c,1)} km²`;
+    const tips = {'SIC MAE':'실제 해빙농도와 예측 농도 차이의 평균입니다. 단위 %p는 퍼센트포인트이며, 낮을수록 좋습니다.','SIC RMSE':'큰 오차에 더 큰 벌점을 주는 평균 제곱근 오차입니다. 단위는 퍼센트포인트이며, 낮을수록 좋습니다.','일평균 IIEE':'농도 15% 기준으로 해빙/바다를 잘못 구분한 격자 면적의 하루 평균입니다. km²/day 단위이며, 낮을수록 경계 위치가 정확합니다.'};
+    return `<div class="metric"><div class="metric-title"><strong>${name} <button class="info" type="button" aria-label="${name} 설명" data-tip="${tips[name]}">i</button></strong><span>낮은 값: ${best(p,c)}</span></div>
+      <div class="barrow"><span class="barname">Persistence</span><div class="track"><div class="bar persistence" style="width:${p/scale*100}%"></div></div><span class="barvalue">${display}</span></div>
+      <div class="barrow"><span class="barname">ConvLSTM</span><div class="track"><div class="bar convlstm" style="width:${c/scale*100}%"></div></div><span class="barvalue">${displayC}</span></div></div>`;
+  }).join('');
+  const history = DATA.history || [];
+  const draw = (key,color,label) => {
+    const values = history.map(x => x.validation[key]); const max = Math.max(...values)*1.1 || 1; const min = Math.min(...values)*.85;
+    const points = values.map((v,i) => `${32+i*(236/Math.max(1,values.length-1))},${105-(v-min)/(max-min||1)*78}`).join(' ');
+    return `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${values.map((v,i)=>`<circle cx="${32+i*(236/Math.max(1,values.length-1))}" cy="${105-(v-min)/(max-min||1)*78}" r="4" fill="${color}"/>`).join('')}`;
+  };
+  document.getElementById('curves').innerHTML = `<div class="chart-wrap"><svg class="epoch-chart" viewBox="0 0 300 125" role="img" aria-label="Epoch별 검증 오차"><path d="M30 15V106H280" fill="none" stroke="#456176"/><path d="M30 60H280M30 15H280" stroke="#203b4e"/><text x="30" y="121" fill="#9bb2c2" font-size="10">Epoch 1</text><text x="245" y="121" fill="#9bb2c2" font-size="10">Epoch ${history.length}</text>${draw('mae_percentage_points','#7baaff')}${draw('rmse_percentage_points','#58d8df')}</svg><div class="chart-caption"><span>검증 MAE: ${pct(history.at(-1).validation.mae_percentage_points)}</span><span>검증 RMSE: ${pct(history.at(-1).validation.rmse_percentage_points)}</span></div></div>`;
+  initAnimation();
+}
+
+async function initAnimation(){
+  const raw = Uint8Array.from(atob(ANIMATION.data), c => c.charCodeAt(0));
+  const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));
+  const pixels = new Uint8Array(await new Response(stream).arrayBuffer());
+  const {height,width,frame_count:count,dates,lat0,lat_step,lon0,lon_step}=ANIMATION;
+  const canvases=[document.getElementById('observed-map'),document.getElementById('predicted-map')];
+  const contexts=canvases.map(c=>c.getContext('2d'));
+  const size=canvases[0].width, center=size/2, radius=size*.455, imageData=contexts.map(c=>c.createImageData(size,size));
+  const lookup=new Int16Array(size*size);lookup.fill(-1);
+  for(let py=0;py<size;py++)for(let px=0;px<size;px++){
+    const dx=(px+.5-center)/radius,dy=(py+.5-center)/radius,r=Math.hypot(dx,dy);if(r>1)continue;
+    const lat=90-r*30, lon=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
+    const row=Math.round((lat-lat0)/lat_step),col=((Math.round((lon-lon0)/lon_step)%width)+width)%width;
+    if(row>=0&&row<height)lookup[py*size+px]=row*width+col;
+  }
+  const ramp=[[0,6,36,61],[15,9,92,125],[35,64,200,220],[65,188,236,243],[100,244,253,255]];
+  const colors=Array.from({length:101},(_,v)=>{let i=0;while(i<ramp.length-2&&v>ramp[i+1][0])i++;const a=ramp[i],b=ramp[i+1],t=(v-a[0])/(b[0]-a[0]);return [1,2,3].map(k=>Math.round(a[k]+(b[k]-a[k])*t)).concat(255)});
+  function render(frame){
+    for(let side=0;side<2;side++){
+      const offset=(frame*2+side)*height*width, dest=imageData[side].data;
+      for(let px=0;px<lookup.length;px++){const idx=lookup[px],d=px*4;if(idx<0){dest[d+3]=0;continue;}const value=pixels[offset+idx];if(value===255){dest[d+3]=0;continue;}const color=colors[Math.min(100,value)];dest[d]=color[0];dest[d+1]=color[1];dest[d+2]=color[2];dest[d+3]=255;}
+      contexts[side].putImageData(imageData[side],0,0);
+      const ctx=contexts[side];ctx.save();ctx.strokeStyle='#79a0b3aa';ctx.lineWidth=1;
+      for(const deg of [10,20,30]){ctx.beginPath();ctx.arc(center,center,radius*deg/30,0,Math.PI*2);ctx.stroke();}
+      for(let deg=0;deg<360;deg+=45){const a=(deg-90)*Math.PI/180;ctx.beginPath();ctx.moveTo(center,center);ctx.lineTo(center+Math.cos(a)*radius,center+Math.sin(a)*radius);ctx.stroke();}
+      ctx.fillStyle='#d6e9ef';ctx.font='11px Segoe UI';ctx.fillText('60°N',center+radius*.78,center-5);ctx.restore();
+    }
+    document.getElementById('date').textContent=dates[frame];
+  }
+  let frame=0,timer=null;const slider=document.getElementById('frame'),button=document.getElementById('play');
+  function setFrame(value){frame=Number(value);slider.value=frame;render(frame);}
+  slider.addEventListener('input',()=>setFrame(slider.value));
+  button.addEventListener('click',()=>{if(timer){clearInterval(timer);timer=null;button.textContent='▶ 재생';}else{button.textContent='❚❚ 일시정지';timer=setInterval(()=>setFrame((frame+1)%count),180);}});
+  render(0);
+}
+</script>
+</body>
+</html>

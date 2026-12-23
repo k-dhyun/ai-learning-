@@ -1,0 +1,3 @@
+# 이 폴더는 실험별 결과(experiments/)가 위치한다.
+# 예: experiments/A_sic_only/, experiments/B_plus_sst/ ...
+# 각 실험의 metrics.json 은 커밋 가능 (대용량 가중치·zarr 는 .gitignore 제외).

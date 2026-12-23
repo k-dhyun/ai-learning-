@@ -1,0 +1,1 @@
+# 이 폴더는 모델 가중치(checkpoints/)가 위치한다. 대용량 .pt/.pth 는 Git 제외.

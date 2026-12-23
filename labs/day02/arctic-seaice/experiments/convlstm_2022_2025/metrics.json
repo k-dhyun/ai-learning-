@@ -1,0 +1,83 @@
+{
+  "model": "ConvLSTM",
+  "target": "NOAA OISST icec (fraction 0-1)",
+  "train_period": [
+    "2022-01-01",
+    "2024-12-31"
+  ],
+  "validation_period": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "sequence_length_days": 7,
+  "spatial_stride": 4,
+  "sst_normalization": {
+    "mean_c": -0.059831906110048294,
+    "std_c": 3.2670226097106934
+  },
+  "device": "cuda",
+  "history": [
+    {
+      "epoch": 1,
+      "train_mse": 0.0857192674910065,
+      "validation": {
+        "mae_percentage_points": 9.105364799499512,
+        "rmse_percentage_points": 13.117243766784668,
+        "mean_daily_iiee_km2": 1920.0847833796367,
+        "valid_pixel_days": 1825060
+      }
+    },
+    {
+      "epoch": 2,
+      "train_mse": 0.008384652393292228,
+      "validation": {
+        "mae_percentage_points": 5.779459476470947,
+        "rmse_percentage_points": 8.857812881469727,
+        "mean_daily_iiee_km2": 1920.0847833796367,
+        "valid_pixel_days": 1825060
+      }
+    },
+    {
+      "epoch": 3,
+      "train_mse": 0.005181804625657353,
+      "validation": {
+        "mae_percentage_points": 4.535630702972412,
+        "rmse_percentage_points": 6.879049301147461,
+        "mean_daily_iiee_km2": 1920.0847833796367,
+        "valid_pixel_days": 1825060
+      }
+    },
+    {
+      "epoch": 4,
+      "train_mse": 0.004034164567294456,
+      "validation": {
+        "mae_percentage_points": 3.9912500381469727,
+        "rmse_percentage_points": 6.616952419281006,
+        "mean_daily_iiee_km2": 1939.2519516330024,
+        "valid_pixel_days": 1825060
+      }
+    }
+  ],
+  "best_checkpoint": "checkpoints\\convlstm_best.pt",
+  "holdout_period": [
+    "2026-01-01",
+    "2026-12-20"
+  ],
+  "holdout_samples": 354,
+  "holdout_metrics": {
+    "persistence": {
+      "mae_percentage_points": 0.7708644270896912,
+      "rmse_percentage_points": 2.9744369983673096,
+      "mean_daily_iiee_km2": 40361.345800776675,
+      "valid_pixel_days": 1770463
+    },
+    "convlstm": {
+      "mae_percentage_points": 3.88757586479187,
+      "rmse_percentage_points": 6.47794246673584,
+      "mean_daily_iiee_km2": 1512.0843747106521,
+      "valid_pixel_days": 1770463
+    },
+    "device": "cuda",
+    "edge_threshold_fraction": 0.15
+  }
+}

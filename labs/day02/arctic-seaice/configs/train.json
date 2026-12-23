@@ -1,0 +1,18 @@
+{
+  "dataset": "data/processed/arctic_oisst.npz",
+  "train_start": "2022-01-01",
+  "train_end": "2024-12-31",
+  "validation_start": "2025-01-01",
+  "validation_end": "2025-12-31",
+  "holdout_start": "2026-01-01",
+  "sequence_length": 7,
+  "hidden_channels": 8,
+  "batch_size": 8,
+  "epochs": 4,
+  "learning_rate": 0.001,
+  "weight_decay": 0.00001,
+  "seed": 42,
+  "device": "auto",
+  "checkpoint": "checkpoints/convlstm_best.pt",
+  "output_dir": "experiments/convlstm_2022_2025"
+}

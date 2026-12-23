@@ -1,0 +1,101 @@
+# ─────────────────────────────────────────────────────────────
+# D1 데이터 다운로드 설정
+# ─────────────────────────────────────────────────────────────
+# 이 파일은 src/ingest/ 의 다운로드 스크립트가 읽는 유일한 설정 원본이다.
+# bbox·기간·소스 URL을 여기서 바꾸면 스크립트는 수정할 필요가 없다.
+#
+# ⚠️  표시된 URL/변수명은 지식 기반이며 [확인 필요] 항목이다.
+#     D1~D2에 공식 출처에서 재확인 후 확정할 것 (부록 A 참조).
+# ─────────────────────────────────────────────────────────────
+
+# 공통 연구 영역 (북극)
+# 설계서 §5: 공통 목표 격자. EASE-Grid 또는 위경도(0.25°) 기준.
+region:
+  name: arctic
+  # 북극 반경 중심의 직사각형 bbox (위도·경도, 도 단위)
+  # [확인 필요] 실제 분석 영역에 맞게 조정 (예: 북극환 위도 66.5°N 이상 전체)
+  bbox:
+    lat_min: 60.0
+    lat_max: 90.0
+    lon_min: -180.0
+    lon_max: 180.0
+  # 목표 격자 해상도 (degree). OISST 0.25°에 맞춤. [확인 필요]
+  resolution_deg: 0.25
+
+# 학습/보유/홀드아웃 기간 전략 (설계서 §4.2)
+periods:
+  # 2022-2025 학습 후 2026년을 최신 홀드아웃으로 사용
+  train:
+    start: "2022-01-01"
+    end: "2025-12-31"
+  # 2026년은 NOAA 최신 공개분(현재 2026-12-20까지)을 홀드아웃 평가에 사용
+  holdout:
+    - "2026-01-01"
+  # 2022-2026 사이 공백 없음
+  gap: []
+
+# ─────────────────────────────────────────────────────────────
+# 소스 1: NOAA OISST v2.1 (해수면 온도, 필수)
+# ─────────────────────────────────────────────────────────────
+noaa_oisst:
+  enabled: true
+  # NOAA PSL THREDDS HTTP file download
+  base_url: "https://psl.noaa.gov/thredds/fileServer/Datasets/noaa.oisst.v2.highres"
+  ncei_url: "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr"
+  variables: [sst, icec] # SST와 공개 일별 해빙농도 함께 수집
+  format: nc
+  # 2022-2026 파일은 공개 NOAA PSL에서 다운로드
+  download_missing_only: true
+
+# ─────────────────────────────────────────────────────────────
+# 소스 2: SIC는 OISST icec 사용 (별도 NSIDC 인증 불필요)
+# ─────────────────────────────────────────────────────────────
+nsidc_sic:
+  enabled: false          # SIC 입력은 noaa_oisst의 icec 변수를 사용
+  replacement: "noaa_oisst.icec"
+  # 보유 SIC: work/labs/day02/seaice_cells.csv (row/column/concentration_raw)
+  # → 인스펙트 스크립트로 스키마 먼저 확인 후 매핑 결정
+
+# ─────────────────────────────────────────────────────────────
+# 소스 3: ERA5 재분석 (기상 입력, Advanced)
+# ─────────────────────────────────────────────────────────────
+era5:
+  enabled: false          # MVP에서는 선택 — Advanced 단계에서 활성화
+  # CDS 계정 필요: https://cds.climate.copernicus.eu/
+  # API 토큰은 ~/.cdsapi 에 저장 (Git 제외 — .gitignore 참조)
+  # pip install cdsapi  (설치는 학생이 직접, 사전 설명 후)
+  dataset: reanalysis     # ERA5 (또는 era5 hourly)
+  # [확인 필요] 변수명 — CDS 카탈로그에서 확정
+  variables:
+    - "2m_temperature"
+    - "10m_u_component_of_wind"
+    - "10m_v_component_of_wind"
+    - "total_precipitation"
+  # [확인 필요] 시간 해상도 (1일 집계 vs 시간별)
+  time_resolution: daily
+  format: nc
+
+# ─────────────────────────────────────────────────────────────
+# 소스 4: Copernicus 해빙 두께·이동 (Challenge, 선택)
+# ─────────────────────────────────────────────────────────────
+copernicus_seaice:
+  enabled: false          # Challenge 단계 — 3주 내 범위 밖
+  # [확인 필요] https://marine.copernicus.eu/ 제품 카탈로그
+  product: sea_ice_thickness   # [확인 필요]
+
+# ─────────────────────────────────────────────────────────────
+# 다운로드 출력
+# ─────────────────────────────────────────────────────────────
+output:
+  raw_dir: data/raw           # 원본 보존 (수정 금지)
+  # 소스별 하위 폴더
+  subdirs:
+    noaa_oisst: data/raw/noaa_oisst
+    nsidc_sic: data/raw/nsidc_sic
+    era5: data/raw/era5
+    copernicus: data/raw/copernicus
+  # 재시도·지연 (서버 부하 방지)
+  max_retries: 3
+  retry_backoff_sec: 5
+  # 병렬 다운로드 스레드 수
+  parallel: 2
