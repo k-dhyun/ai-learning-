@@ -1,0 +1,7 @@
+﻿source,model,cpu,threads,torch_version,simultaneous,dataset,data_id,version,repeats,checked,n,scope,ms,low,high,per_s,peak_MiB
+local,NVIDIA GeForce RTX 5060,"Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",20,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,1,CPU,0.6002000000000001,0.2997,1.148,1666.1112962345883,
+local,NVIDIA GeForce RTX 5060,"Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",20,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,48,CPU,4.4811499999999995,3.2155,5.0277,10711.536101224017,
+local,NVIDIA GeForce RTX 5060,"Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",20,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,1,GPU,0.04795,0.042,0.9232,20855.057351407715,1.75927734375
+local,NVIDIA GeForce RTX 5060,"Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",20,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,1,roundtrip,0.3016,0.2536,0.3355,3315.6498673740057,1.75927734375
+local,NVIDIA GeForce RTX 5060,"Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",20,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,48,GPU,0.7616,0.7548,1.237,63025.210084033606,84.376953125
+local,NVIDIA GeForce RTX 5060,"Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",20,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,48,roundtrip,1.7111,1.6792,2.166,28052.130208637718,84.376953125
