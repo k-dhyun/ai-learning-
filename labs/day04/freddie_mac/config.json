@@ -1,0 +1,7 @@
+{
+ "raw":"../../data/MAC","release":"unknown","download_date":"unknown",
+ "months":[3,6,12,24,36],"horizon":12,"severity":3,
+ "train":[2015,2016,2017,2018],"val":[2020],"test":[2022],
+ "seeds":[17,42,73],"device":"auto","batch":4096,"epochs":30,"trees":500,
+ "bootstrap":2000,"threads":4,"sensitivity":"main"
+}

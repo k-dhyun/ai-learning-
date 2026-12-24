@@ -112,4 +112,8 @@ selectMonth(0);
 </script></html>"""
 (out/'summary.html').write_text(html.replace('__PNG__',png).replace('__DATA__',json.dumps(data,allow_nan=False)),encoding='utf-8')
 print(out/'summary.html')
+<<<<<<< HEAD
 
+=======
+
+>>>>>>> 2eb36b6 (day04: 신용점수의 유효기간에 대한 연구)
