@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>공학계열 취업률 분석실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#142e46;font:15px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+header{background:#102a42;color:white}main,.wrap{max-width:1260px;padding:0 4%;margin:auto}.top,.head,nav,.flex,.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.top,.head{justify-content:space-between}.top{padding:23px 0 15px;font-size:12px;font-weight:bold;letter-spacing:1.5px;color:#a4c7d9}.logo{display:inline-flex;align-items:flex-end;gap:3px;margin-right:10px}.logo i{background:#53dfc6;height:12px;width:5px}.logo i:nth-child(2){height:21px}.logo i:nth-child(3){height:16px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-1.6px}header p{color:#c2d4e2;margin-top:5px;font-size:14px}nav{gap:26px;margin-top:20px}button,select,a{font:inherit;cursor:pointer;border-radius:7px;border:1px solid #d5dfe6;padding:8px 12px;color:#123553;background:white;text-decoration:none}button:hover,a:hover{background:#e9f5f3}header a{background:transparent;color:white;border-color:#537085;font-size:13px;letter-spacing:0}header a:hover{background:#244963}nav button{padding:13px 0;background:transparent!important;color:#b4c8d9;border:none;border-bottom:4px solid transparent;border-radius:0;font-weight:bold}nav button.active{color:#69e3ce;border-color:#69e3ce}
+main{padding-top:24px;padding-bottom:48px}.tools{justify-content:space-between;margin:0 0 16px}label{font-size:13px;font-weight:bold;display:inline-flex;align-items:center;gap:10px}select{font-size:14px;max-width:100%}.grid,.stats{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-bottom:18px}.stats{grid-template-columns:repeat(4,1fr)}article,.box{background:white;border:1px solid #dee6ec;border-radius:14px;padding:20px;min-width:0;box-shadow:0 3px 8px #19345404}.box{padding:16px 20px}.big{font-weight:700;letter-spacing:-1px;font-size:29px;margin:4px 0}.muted,small,footer{color:#526a80;font-size:13px}h2{font-size:18px;letter-spacing:-.6px;margin-bottom:4px}svg{width:100%;height:auto;display:block;margin:10px auto;overflow:visible}svg text{font:12px "Malgun Gothic",sans-serif;fill:#506a80}svg .point{cursor:pointer}svg .point:hover,svg .point:focus{stroke:#ef8042;stroke-width:4}svg .tag{font-weight:bold;fill:#183b56;paint-order:stroke;stroke:white;stroke-width:4px}
+.note{padding:14px 18px;border-left:4px solid #108474;background:#e3f3f0;margin:16px 0 20px;border-radius:0 8px 8px 0;font-size:14px}.negative{color:#bb4928}.positive{color:#00796c}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{padding:11px;text-align:right;border-bottom:1px solid #e7edf1}td:first-child,th:first-child{text-align:left}th{background:#f3f7fa;color:#435d71}tr.mark,tbody tr:hover{background:#e9f8f6}.jump{border:0;background:none;padding:0;font-weight:bold;color:#006f68}.legend{display:inline-block;margin-right:14px;font-weight:bold}.bar{height:9px;background:#edf2f7;border-radius:4px;margin:5px 0 16px;overflow:hidden}.bar i{height:100%;display:block;background:#2673ab;border-radius:4px}footer{margin-top:26px}article+.note{margin-top:18px}input{accent-color:#007f75;max-width:42vw}.space{margin:16px 0}#view{min-height:300px}button:focus-visible,select:focus-visible{outline:3px solid #e3a142}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}nav{gap:15px;font-size:13px}.box,article{padding:13px}.big{font-size:24px}.top{letter-spacing:.5px}label{flex-wrap:wrap}nav{flex-wrap:nowrap;overflow:auto;white-space:nowrap}.stats,.grid{gap:10px}.top a{font-size:12px;padding:6px}.head{gap:6px}}
+@media print{nav,.tools,button:not(.jump),header a{display:none}body{background:white}article{break-inside:avoid}}
+</style></head><body>
+<header><div class="wrap"><div class="top"><span><span class="logo"><i></i><i></i><i></i></span>DAY 04　/　고등교육 취업통계</span><a href="report.pdf" target="_blank">최종 보고서 PDF ↗</a></div>
+<h1>생성형 AI 노출도와 공학계열 취업률</h1><p>국내 일반대학 · 2015–2024년 관측 자료와 2030년 가정 실험</p><nav id="nav"></nav></div></header>
+<main><div class="tools"><div class="flex" id="filters"></div><button id="download">현재 표 CSV 저장 ↓</button></div><div id="view"></div>
+<footer>자료　한국교육개발원 취업통계 · 한국고용정보원 GOMS 2017–2019 · 통계분류포털 · ILO 2025<br>취업률은 취업자 합계 ÷ 취업대상자 합계로 계산했습니다. 노출도는 직업의 업무 특성을 반영하며 일자리 대체 확률을 뜻하지 않습니다. 증감폭은 반올림 전 수치로 계산합니다.</footer></main>
+<script>
+const d=__DATA__;
+const $=id=>document.getElementById(id),years=d.y.map(r=>+r.연도),names=d.m.map(r=>r.전공),tabs=['전공별 추세','지역·설립 유형','모델 성능','2030 시나리오'];
+let page=0,major=names[0],group='지역구분',mode='공표시차',year=2024,base='3년평균',gap=2,order='하락폭',csv=[];
+const fix=(v,n=2)=>(+v).toFixed(n),pct=v=>fix(v)+'%',sig=v=>(+v>0?'+':'')+fix(v)+'%p',ink=v=>+v<0?'negative':'positive',note=t=>'<div class="note">'+t+'</div>', card=(t,v,s,c='')=>'<div class="box"><small>'+t+'</small><div class="big '+c+'">'+v+'</div><small>'+s+'</small></div>',stats=(...v)=>'<div class="stats">'+v.join('')+'</div>',panel=(title,sub,content)=>'<article><h2>'+title+'</h2><p class="muted">'+sub+'</p>'+content+'</article>',grid=(a,b)=>'<div class="grid">'+a+b+'</div>';
+function select(t,id,arr,val){return '<label>'+t+'<select id="'+id+'">'+arr.map(x=>'<option '+(x==val?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+function table(cols,rows,link=true){csv=[cols,...rows];return '<div class="scroll space"><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(link&&row[0]==major?'mark':'')+'">'+row.map((v,i)=>'<td class="'+(String(v).endsWith('%p')?ink(parseFloat(v)):'')+'">'+(!i&&link?'<button class="jump" data-name="'+v+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+const colors=['#008478','#3266ac','#c4542e','#7c58ad'],text=(x,y,s,anchor='middle',cl='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" class="'+cl+'">'+s+'</text>',line=(x,y,u,v,c='#dde6eb',more='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" '+more+'/>',svg=(body,title)=>'<svg role="img" aria-label="'+title+'" viewBox="0 0 490 275">'+body+'</svg>';
+function chart(series,labels,yy=years,unit='%'){
+ let vals=series.flat().filter(Number.isFinite),lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1),X=i=>42+415*i/(yy.length-1),Y=v=>236-204*(v-lo)/(hi-lo),h='';
+ for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4;h+=line(42,Y(v),464,Y(v))+text(36,Y(v)+4,fix(v,1),'end')}
+ yy.forEach((v,i)=>h+=text(X(i),257,v));series.forEach((a,k)=>{a.forEach((v,i)=>{if(!Number.isFinite(v))return;
+ if(i&&Number.isFinite(a[i-1]))h+=line(X(i-1),Y(a[i-1]),X(i),Y(v),colors[k],'stroke-width="2.6"');
+ h+='<circle class="point" cx="'+X(i)+'" cy="'+Y(v)+'" r="4.5" fill="'+colors[k]+'"><title>'+labels[k]+' · '+yy[i]+'년 '+fix(v)+unit+'</title></circle>'})});
+ return '<div class="muted space">'+labels.map((s,i)=>'<span class="legend" style="color:'+colors[i]+'">● '+s+'</span>').join('')+'</div>'+svg(h,labels.join(', '))}
+function scatter(){
+ let X=x=>48+402*(x-.31)/.21,Y=y=>30+205*(2-y)/16,h='';
+ for(let y=-12;y<=0;y+=3)h+=line(48,Y(y),455,Y(y))+text(38,Y(y)+4,y,'end');
+ for(let i=32;i<=52;i+=4)h+=text(X(i/100),255,fix(i/100));
+ const avg=d.m.reduce((s,m)=>s+Number(m.증감pp),0)/20; h+=line(X(.32),Y(avg-49.707*(.32-.38021)),X(.51),Y(avg-49.707*(.51-.38021)),'#8497a5','stroke-dasharray="5 4"');
+ for(let m of [...d.m.filter(m=>m.전공!=major),d.m.find(m=>m.전공==major)]){
+ let k=m.전공==major,x=X(m.노출도),y=Y(m.증감pp);h+='<circle tabindex="0" role="button" aria-label="'+m.전공+'" data-name="'+m.전공+'" class="point" cx="'+x+'" cy="'+y+'" r="'+(k?8:5)+'" fill="'+(k?'#da592b':'#008478')+'" stroke="white"><title>'+m.전공+' '+sig(m.증감pp)+'</title></circle>';
+ if(k)h+=text(x+(x>290?-10:10),y-13,major,x>290?'end':'start','tag')}
+ return '<div class="muted space">↑ 취업률 증감 (%p)　 ·　 AI 노출도 →</div>'+svg(h,'전공별 AI 노출도와 취업률 증감')}
+function overview(m){
+ $('filters').innerHTML=select('전공','major',names,major)+select('표 정렬','order',['하락폭','노출도','2024 취업률'],order);
+ let rows=d.m.slice().sort((a,b)=>order==='하락폭'?a.증감pp-b.증감pp:order==='노출도'?b.노출도-a.노출도:b[2024]-a[2024]);
+ return stats(card('2024년 취업률',pct(m[2024]),major),card('2022 → 2024',sig(m.증감pp),'선택 전공의 변화',ink(m.증감pp)),card('AI 노출도',fix(m.노출도,3),'2025년 평가 · 0~1'),card('상관계수','−0.755','전체 20개 전공 · 피어슨'))+
+ grid(panel('10년간 취업률 추이','취업대상자 수 기준 가중평균 (%)',chart([years.map(y=>+m[y]),d.y.map(v=>+v.취업률)],[major,'20개 전공 전체'])),panel('노출도와 취업률 변화','점을 선택하면 전공별 추이가 바뀝니다.',scatter()))+
+ note('2022~2024년 공학계열 20개 전공 중 18개에서 취업률이 하락했습니다. 노출도가 가장 높은 두 전공을 제외하면 상관계수는 −0.471입니다. 확산 전에도 음의 관계가 있어 AI의 인과효과로 단정할 수 없습니다.')+
+ panel('전공별 비교','전공명을 누르면 상단에 해당 전공의 추이가 표시됩니다.',table(['전공','노출도','2022','2023','2024','2년 변화'],rows.map(v=>[v.전공,fix(v.노출도,3),pct(v[2022]),pct(v[2023]),pct(v[2024]),sig(v.증감pp)])))}
+function groups(){
+ $('filters').innerHTML=select('전공','major',names,major)+select('비교','group',['지역구분','유형'],group)
+ let reg=group=='지역구분',src=reg?d.r:d.t,labels=reg?['수도권','비수도권']:['국공립','사립'];
+ function get(name,l,y){return src.find(r=>r.전공===name&&r[group]===l&&r.연도==y)}
+ let data=labels.map(l=>years.map(y=>parseFloat(get(major,l,y)?.취업률))),[a,b]=data;
+ const delta=(n,l)=>+get(n,l,2024).취업률-get(n,l,2022).취업률;
+ let cards=labels.map((l,i)=>card(l+' · 2024',pct(data[i][9]),'대상자 '+get(major,l,2024).대상자.split('.')[0]+'명')).concat(labels.map(l=>card(l+' · 2년 변화',sig(delta(major,l)),'2022 → 2024',ink(delta(major,l)))));
+ let yy=[2022,2023,2024],sub=yy.map(y=>'<div class="space"><b>'+y+'년</b></div>'+labels.map((l,i)=>{let r=get(major,l,y);return '<div class="head"><span>'+l+' · '+r.학교수+'개교</span><b>'+pct(r.취업률)+'</b></div><div class="bar"><i style="width:'+r.취업률+'%;background:'+colors[i]+'"></i></div>'}).join('')).join('');
+ return stats(...cards)+grid(panel(major,'학교 소재지 기준 · 취업률 (%)',chart(data,labels)),panel('최근 3개년 비교','학교 수는 본분교를 구분해 집계했습니다.',sub))+
+ note(reg?'전체 하락폭은 수도권이 2.21%p 더 컸습니다. 노출도 0.1당 지역별 기울기 차이의 근사 95% 구간은 −1.79~+2.55%p로, 두 지역에서 AI 노출도와의 관계가 다르다고 결론짓기는 어렵습니다.':'국공립에 국립대법인과 특별법국립을 포함하고 특별법법인은 분리했습니다. 전공별 동일 가중치를 적용하면 사립과 국공립의 하락폭 차이는 2.68%p에서 0.70%p로 줄어듭니다.')+
+ panel('전공별 2022~2024년 변화','소규모 표시는 두 연도 중 학교 5개 미만 또는 대상자 100명 미만인 집단이 있는 경우입니다.',table(['전공',...labels,'차이 (앞 − 뒤)','표본'],names.map(n=>[n,...labels.map(l=>sig(delta(n,l))),sig(delta(n,labels[0])-delta(n,labels[1])),labels.some(l=>[2022,2024].some(y=>get(n,l,y).소규모=='True'))?'소규모':'—'])))}
+function models(){
+ $('filters').innerHTML=select('실험','mode',['공표시차','사후비교'],mode)+select('목표 연도','year',years.slice(-5),year)
+ let set=d.a.filter(r=>r.실험==mode),rows=set.filter(r=>r.목표연도==year).sort((a,b)=>a.MAE-b.MAE),win=rows[0],post=mode=='사후비교',labels=post?['릿지A','릿지B','포레스트A','포레스트B']:['최근값','이동평균','릿지A','포레스트A'];
+ return stats(card('평가 대상',win.평가수+'건',post?'20개 전공':'28개 전공'),card('해당 연도 최소 오차',win.모델,year+'년 비교'),card('최소 MAE',fix(win.MAE,3)+'%p','평균 절대 오차'),card('해당 모델 R²',fix(win.R2,3),'결정계수'))+
+ note(post?'사후 실험입니다. A에 2025년 노출도와 확산 이후 상호작용을 넣은 B를 같은 행에서 비교했습니다. 당시 활용할 수 없던 정보이므로 실제 예측력 검증은 보류합니다.':'전년도 말에 2년 전 취업통계까지 이용한다고 가정했습니다. 2020~2023년 검증에서 포레스트 A를 선택했습니다. 두 실험은 표본과 정보 시점이 다릅니다.')+
+ grid(panel('연도별 MAE','낮을수록 좋음 · %p',chart(labels.map(l=>set.filter(r=>r.모델==l).map(r=>+r.MAE)),labels,years.slice(-5),'%p')),panel(year+'년 성능표','MAE와 RMSE 단위는 %p입니다.',table(['모델','MAE','RMSE','R²'],rows.map(r=>[r.모델,fix(r.MAE,3),fix(r.RMSE,3),fix(r.R2,3)]),false)+'<small>A는 과거 취업률과 추세, 졸업자 규모, 전공, 시도, 설립 유형을 사용합니다. 최근값과 이동평균은 기준선입니다.</small>'))}
+function scenario(){
+ $('filters').innerHTML=select('전공','major',names,major)+select('기준','base',['3년평균','2024유지'],base)+'<label>추가 격차 <input id="gap" type="range" min="1" max="3" step="1" value="'+gap+'">±'+gap+'%p</label>'
+ let src=d.s.filter(s=>s.기준방식===base),v=(n,g)=>+src.find(s=>s.전공==n&&s.격차pp==g).시나리오2030,rows=src.filter(s=>s.격차pp==0);
+ return note('가정 실험 · 2030년 실제 예측값이나 신뢰구간이 아닙니다. 선택한 격차는 최고·최저 노출 전공 사이에 추가로 벌어지는 변화폭입니다. 20개 전공의 평균 조정폭은 0입니다.')+
+ stats(card('2024 관측',pct(d.m.find(m=>m.전공===major)[2024]),major),card('자동화 우세',pct(v(major,-gap)),'기준 대비 '+sig(v(major,-gap)-v(major,0))),card('기준 유지',pct(v(major,0)),base==='3년평균'?'2022~2024 평균':'2024년 관측값'),card('활용 우세',pct(v(major,gap)),'기준 대비 '+sig(v(major,gap)-v(major,0))))+
+ panel('2030년 전공별 시나리오','노출도 높은 순 · 기준에 (전공 노출도 − 평균) ÷ 노출도 범위 × 가정한 격차를 더했습니다.',table(['전공','노출도','2024 관측','자동화 우세','기준 유지','활용 우세'],rows.map(s=>[s.전공,fix(s.노출도,3),pct(s.관측2024),...[-gap,0,gap].map(g=>pct(v(s.전공,g)))])))}
+function render(){
+ $('nav').innerHTML=tabs.map((s,i)=>'<button data-tab="'+i+'" class="'+(i===page?'active':'')+'" aria-pressed="'+(i===page)+'">'+s+'</button>').join('')
+ $('view').innerHTML=[overview,groups,models,scenario][page](d.m.find(m=>m.전공==major))
+}
+document.addEventListener('change',e=>{let id=e.target.id,v=e.target.value;switch(id){case 'major':major=v;break;case 'order':order=v;break;case 'group':group=v;break;case 'year':year=+v;break;case 'mode':mode=v;break;case 'base':base=v;break;case 'gap':gap=+v;break;default:return}render();$(id).focus({preventScroll:true})})
+document.addEventListener('click',e=>{let el=e.target.closest('[data-tab],[data-name]');if(!el)return;if(el.dataset.name)major=el.dataset.name;else page=+el.dataset.tab;render();window.scrollTo(0,0)})
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('circle[data-name]')){major=e.target.dataset.name;render()}})
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=tabs[page]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+render()
+</script></body></html>
