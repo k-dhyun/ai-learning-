@@ -1,6 +1,6 @@
 # 생성형 AI 확산에 따른 공학계열 전공별 취업률 변화 분석 및 머신러닝 기반 미래 예측
 
-**Day 04 연구 설계도** · [실행 프롬프트](./PROMPT.md) · [데이터 안내](../../../../data/README.md)
+**Day 04 연구 설계도** · [실행 프롬프트](./PROMPT.md) · [입력 경로 확인](./paths.py)
 
 ## 연구 목표
 
@@ -18,22 +18,42 @@
 
 ## 분석의 출발점
 
-[세부 전공 선별 노트북](../../../../notebooks/05_major_screening.ipynb)에서 122개 전공 중 89개를 선별했다. 그중 공학계열 20개 전공의 2025년 평가 노출도와 2022~2024년 취업률 증감폭 사이에 나타난 피어슨 상관계수는 약 −0.755였다. 전산학·컴퓨터공학을 제외하면 약 −0.675, 전체 공학계열에서 2020~2022년은 약 −0.455였다.
+기존 세부 전공 선별 분석에서 122개 전공 중 89개를 선별했다. 그중 공학계열 20개 전공의 2025년 평가 노출도와 2022~2024년 취업률 증감폭 사이에 나타난 피어슨 상관계수는 약 −0.755였다. 전산학·컴퓨터공학을 제외하면 약 −0.675, 전체 공학계열에서 2020~2022년은 약 −0.455였다.
 
 여러 계열의 결과를 살펴본 뒤 공학계열을 선정했다. 같은 표본에서 재현한 수치는 탐색 결과로 표시한다. 확산 전부터 존재한 관계와 2023년 이후 관측치가 두 해뿐인 점을 해석에 반영한다.
 
 ## 입력 자료와 결합 규칙
 
-모든 경로는 이 문서가 있는 폴더를 기준으로 한다. 기존 원본은 공유하고 새 결과만 이 프로젝트 안에 저장한다.
+### 원격 서버 실행
+
+프로젝트 폴더 전체를 서버에 두고 이 폴더에서 `python paths.py`를 실행한다. [paths.py](./paths.py)는 프로젝트 폴더부터 상위 폴더까지 차례로 `data/employment`를 찾는다. 예를 들어 `labs/day04/ai_engineering_employment`와 `labs/data/employment`가 있는 구조에서 동작한다.
+
+- 기본 입력은 `data/employment/processed/employment_2015_2024.parquet`이다. 같은 이름의 CSV 또는 processed 없이 바로 둔 파일도 지원한다.
+- 다른 위치라면 서버에서 `export EMPLOYMENT_DATA_DIR=/실제/경로/data/employment`로 지정한다. 실행 중인 Jupyter에서는 첫 셀을 실행하기 전에 파이썬의 os.environ으로 지정한다.
+- 기존 reports에서 만든 선별표 두 개는 프로젝트의 reference에 포함했다. 서버에 기존 노트북과 reports 폴더를 따로 복사할 필요가 없다.
+- Jupyter 작업 폴더를 프로젝트 또는 그 아래 notebooks로 지정하고 아래 셀을 사용한다.
+
+```python
+from pathlib import Path
+import sys
+import pandas as pd
+
+project = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p/'paths.py').is_file() and (p/'reference/05_major').is_dir())
+sys.path.insert(0, str(project))
+from paths import EMPLOYMENT, SELECTED, SCREENING, OUTPUTS
+
+df = pd.read_parquet(EMPLOYMENT) if EMPLOYMENT.suffix == '.parquet' else pd.read_csv(EMPLOYMENT, dtype={'KEDI학교코드': 'string'}, low_memory=False)
+selected = pd.read_csv(SELECTED)
+screening = pd.read_csv(SCREENING)
+print(EMPLOYMENT, df.shape, selected.shape, screening.shape)
+```
 
 | 입력 | 역할 |
 |---|---|
-| [일반대학 원천 통합표](../../../../data/processed/employment_2015_2024.parquet) | 학제통합이 ‘대학’이고 대계열이 ‘공학계열’인 행을 선택한다. |
-| [선정 전공](../../../../reports/05_major/selected.csv) · [전체 선별표](../../../../reports/05_major/screening.csv) | 전공별 노출도, 표본 수, 가중 포함률과 연도별 취업률을 확인한다. |
-| [직업 연계 방법](../../../../notebooks/03_major_exposure.ipynb) · [직업별 점수](../../../../data/processed/keco_exposure.csv) | KECO 2018과 ISCO-08 연계 및 복수 후보 처리 기준을 확인한다. |
-| [기존 EDA](../../../../notebooks/04_eda.ipynb) | 대계열 단위의 비교 자료로 사용한다. |
+| EMPLOYMENT | 학제통합이 ‘대학’이고 대계열이 ‘공학계열’인 행을 선택한다. |
+| [선정 전공](./reference/05_major/selected.csv) · [전체 선별표](./reference/05_major/screening.csv) | 전공별 노출도, 표본 수, 가중 포함률과 연도별 취업률을 확인한다. |
 
-1. **전공 정의**는 교육통계 소계열이다. 소계열명에서 공백, 가운뎃점과 슬래시를 선별 노트북과 똑같이 제거한다. 대계열과 정규화한 key로 다대일 결합한다. 이름 충돌, 미연결 행, 합치기 전후 인원 합계를 기록한다.
+1. **전공 정의**는 교육통계 소계열이다. 소계열명에서 공백, 가운뎃점과 슬래시를 정규식 `r'[\s·ㆍ/･]'`로 제거한다. 대계열과 정규화한 key로 다대일 결합한다. 이름 충돌, 미연결 행, 합치기 전후 인원 합계를 기록한다.
 2. **노출도**는 2017~2019 GOMS 4년제 취업자 직업 분포에 직업별 점수를 조사 가중평균한 값이다. 3개 조사에 모두 등장하고 유효 표본 100명 이상, 가중 포함률 90% 이상이며 2022·2024년 취업률이 존재하는 전공을 탐색 대상으로 삼는다. 기존 university_ai 표의 노출도는 대계열 고정값이므로 세부 전공 분석에 사용하지 않는다.
 3. **관측 단위**는 대학·본분교·소계열·조사연도다. KEDI학교코드는 2020년부터 제공된다. 이전 연도는 학교명·본분교·시도로 연결하되 개명·통폐합과 중복을 기록한다. 불확실한 연결은 시차 변수에서 제외한다.
 4. **취업률(%)**은 100 × 취업자 합계 ÷ 취업대상자 합계다. 분모가 0이면 결측으로 처리한다. 증감폭은 두 취업률의 차이(%p)다. 전국 전공별 수치를 만들 때도 인원부터 합산한다.
